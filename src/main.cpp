@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PlayerObject.hpp>
 #include <Geode/ui/TextInput.hpp>
 
 using namespace geode::prelude;
@@ -10,6 +11,13 @@ namespace {
     float s_x = 0.f;
     float s_y = 0.f;
     float s_rotation = 0.f;
+
+    // Keep the player at the chosen spot, with no built-up falling speed
+    void holdPlayer(PlayerObject* player) {
+        player->setPosition({s_x, s_y});
+        player->setRotation(s_rotation);
+        player->m_yVelocity = 0.0;
+    }
 }
 
 class PositionPopup : public geode::Popup {
@@ -102,12 +110,24 @@ class $modify(SetPositionPauseLayer, PauseLayer) {
     }
 };
 
+class $modify(SetPositionPlayerObject, PlayerObject) {
+    void update(float dt) {
+        PlayerObject::update(dt);
+        auto play = PlayLayer::get();
+        if (s_enabled && play && play->m_player1 == this) holdPlayer(this);
+    }
+};
+
 class $modify(SetPositionPlayLayer, PlayLayer) {
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        // Again after the game's own movement and rotation for this frame
+        if (s_enabled && m_player1) holdPlayer(m_player1);
+    }
+
     void resetLevel() {
         PlayLayer::resetLevel();
-        if (!s_enabled || !m_player1) return;
-        m_player1->setPosition({s_x, s_y});
-        m_player1->setRotation(s_rotation);
+        if (s_enabled && m_player1) holdPlayer(m_player1);
     }
 
     void onExit() {

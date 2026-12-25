@@ -5,7 +5,7 @@
 	},
 	"id": "zmarc.setposition",
 	"name": "SetPosition",
-	"version": "v1.2.1",
+	"version": "v1.3.0",
 	"developer": "zMarc",
 	"description": "Simple mod for changing your position and rotation to a set value in a Geometry Dash Level"
 }
