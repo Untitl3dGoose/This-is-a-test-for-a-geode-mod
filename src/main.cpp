@@ -98,11 +98,6 @@ class $modify(SetPositionPauseLayer, PauseLayer) {
 };
 
 class $modify(SetPositionPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        s_enabled = false;
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
-    }
-
     void resetLevel() {
         PlayLayer::resetLevel();
         if (!s_enabled || !m_player1) return;
