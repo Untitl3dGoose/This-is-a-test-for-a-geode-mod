@@ -80,16 +80,21 @@ class $modify(SetPositionPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto menu = this->getChildByID("left-button-menu");
-        if (!menu) return;
-
+        // Own menu in the bottom right, so it doesn't depend on any other menu
+        auto sprite = ButtonSprite::create("Set Pos");
+        sprite->setScale(0.6f);
         auto button = CCMenuItemSpriteExtra::create(
-            CCSprite::createWithSpriteFrameName("edit_flipXBtn_001.png"),
-            this, menu_selector(SetPositionPauseLayer::onPositionSettings)
+            sprite, this, menu_selector(SetPositionPauseLayer::onPositionSettings)
         );
         button->setID("ps-pausebtn"_spr);
+
+        auto menu = CCMenu::create();
+        menu->setID("ps-menu"_spr);
+        menu->setPosition({CCDirector::get()->getWinSize().width - 45.f, 30.f});
         menu->addChild(button);
-        menu->updateLayout();
+        this->addChild(menu, 100);
+
+        log::info("Added Set Pos button to the pause menu");
     }
 
     void onPositionSettings(CCObject*) {
